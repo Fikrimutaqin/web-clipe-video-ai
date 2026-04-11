@@ -1,0 +1,19 @@
+2026-04-11 23:56:41.285 WIB [17079] LOG:  starting PostgreSQL 15.17 (Homebrew) on aarch64-apple-darwin25.2.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-04-11 23:56:41.287 WIB [17079] LOG:  listening on IPv6 address "::1", port 5432
+2026-04-11 23:56:41.287 WIB [17079] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-04-11 23:56:41.288 WIB [17079] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+2026-04-11 23:56:41.291 WIB [17083] LOG:  database system was shut down at 2026-04-11 23:31:23 WIB
+2026-04-11 23:56:41.296 WIB [17079] LOG:  database system is ready to accept connections
+2026-04-11 23:57:00.687 WIB [17133] FATAL:  role "postgres" does not exist
+2026-04-11 23:57:00.689 WIB [17136] FATAL:  role "postgres" does not exist
+2026-04-11 23:57:00.712 WIB [17137] FATAL:  role "postgres" does not exist
+2026-04-11 23:57:07.693 WIB [17150] ERROR:  database "clipai_db" already exists
+2026-04-11 23:57:07.693 WIB [17150] STATEMENT:  CREATE DATABASE clipai_db;
+2026-04-11 23:57:12.623 WIB [17156] ERROR:  syntax error at or near "(" at character 26
+2026-04-11 23:57:12.623 WIB [17156] STATEMENT:  COMMENT ON TABLE ai_jobs (
+	    is 'Tracking of neural processing tasks for video curation.'
+	);
+2026-04-12 00:01:41.290 WIB [17081] LOG:  checkpoint starting: time
+2026-04-12 00:01:59.218 WIB [17081] LOG:  checkpoint complete: wrote 179 buffers (1.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=17.914 s, sync=0.011 s, total=17.930 s; sync files=140, longest=0.001 s, average=0.001 s; distance=945 kB, estimate=945 kB
+2026-04-12 00:11:41.216 WIB [17081] LOG:  checkpoint starting: time
+2026-04-12 00:11:42.342 WIB [17081] LOG:  checkpoint complete: wrote 12 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.121 s, sync=0.002 s, total=1.127 s; sync files=8, longest=0.001 s, average=0.001 s; distance=1 kB, estimate=851 kB
