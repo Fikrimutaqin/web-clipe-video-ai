@@ -6,15 +6,18 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PlatformBadge } from "@/components/ui/PlatformBadge";
 import { ViralityScore } from "@/components/ui/ViralityScore";
-import { Play, Check, Scissors, X, RefreshCw, Sparkles, Filter } from "lucide-react";
+import { Play, Check, Scissors, X, RefreshCw, Sparkles, Filter, Copy } from "lucide-react";
 import type { ClipResult } from "./ClipAIClient";
+import { useRouter } from "next/navigation";
 
 interface Props {
   results: ClipResult[];
+  sourceUrl?: string;
   onReset: () => void;
+  onRemoveClip: (id: string) => void;
 }
 
-export function ResultsGrid({ results, onReset }: Props) {
+export function ResultsGrid({ results, sourceUrl, onReset, onRemoveClip }: Props) {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 w-full max-w-[1400px] mx-auto pb-10">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 p-6 md:p-8 bg-neutral-900/50 border border-neutral-800 rounded-3xl">
@@ -45,20 +48,36 @@ export function ResultsGrid({ results, onReset }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
         {results.map((clip) => (
-          <ClipCard key={clip.id} clip={clip} />
+          <ClipCard key={clip.id} clip={clip} sourceUrl={sourceUrl} onRemove={() => onRemoveClip(clip.id)} />
         ))}
       </div>
     </div>
   );
 }
 
-function ClipCard({ clip }: { clip: ClipResult }) {
+function ClipCard({ clip, sourceUrl, onRemove }: { clip: ClipResult, sourceUrl?: string, onRemove: () => void }) {
   const [expanded, setExpanded] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const router = useRouter();
+
+  const handleCopyCaption = () => {
+    navigator.clipboard.writeText(clip.caption);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleEdit = () => {
+    if (sourceUrl) {
+       router.push(`/editor/${clip.id}?ytUrl=${encodeURIComponent(sourceUrl)}`);
+    } else {
+       router.push(`/editor/${clip.id}`);
+    }
+  };
 
   return (
     <Card className="flex flex-col overflow-hidden group border-neutral-800 hover:border-neutral-600 bg-background-surface transition-colors duration-300 h-full rounded-[1.5rem]">
       {/* Thumbnail Area - Aspect Vertical 9:16 approx */}
-      <div className="relative aspect-[9/13] bg-neutral-900 overflow-hidden shrink-0 border-b border-neutral-800">
+      <div className="relative aspect-[9/13] bg-neutral-900 overflow-hidden shrink-0 border-b border-neutral-800" onClick={handleEdit}>
          {clip.thumbnailUrl ? (
            // eslint-disable-next-line @next/next/no-img-element
            <img src={clip.thumbnailUrl} alt={clip.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -113,13 +132,18 @@ function ClipCard({ clip }: { clip: ClipResult }) {
 
         {/* Action Buttons */}
         <div className="grid grid-cols-5 gap-3 pt-4 border-t border-neutral-800 mt-auto">
-          <Button variant="primary" className="col-span-2 bg-success hover:bg-success/90 shadow-[0_0_20px_-5px_#10B981] gap-1.5 rounded-xl">
-            <Check className="w-4 h-4" /> Accept
+          <Button 
+             variant="primary" 
+             onClick={handleCopyCaption}
+             className={`col-span-2 ${copied ? 'bg-brand-cyan hover:bg-brand-cyan' : 'bg-success hover:bg-success/90 shadow-[0_0_20px_-5px_#10B981]'} gap-1.5 rounded-xl transition-all`}
+          >
+            {copied ? <Check className="w-4 h-4 text-black" /> : <Copy className="w-4 h-4" />} 
+            <span className={copied ? "text-black" : ""}>{copied ? "Copied" : "Caption"}</span>
           </Button>
-          <Button variant="secondary" className="col-span-2 bg-brand-blue/10 border border-brand-blue/30 text-brand-blue hover:bg-brand-blue hover:border-brand-blue hover:text-white transition-colors shadow-none gap-1.5 rounded-xl">
+          <Button onClick={handleEdit} variant="secondary" className="col-span-2 bg-brand-blue/10 border border-brand-blue/30 text-brand-blue hover:bg-brand-blue hover:border-brand-blue hover:text-white transition-colors shadow-none gap-1.5 rounded-xl">
             <Scissors className="w-4 h-4" /> Edit
           </Button>
-          <Button variant="ghost" className="col-span-1 border-2 border-neutral-800 bg-neutral-900 hover:bg-neutral-800 hover:border-neutral-700 px-0 shadow-none rounded-xl text-neutral-400 hover:text-white transition-all">
+          <Button onClick={onRemove} variant="ghost" className="col-span-1 border-2 border-neutral-800 bg-neutral-900 hover:bg-neutral-800 hover:border-neutral-700 px-0 shadow-none rounded-xl text-neutral-400 hover:text-error transition-all">
             <X className="w-5 h-5 flex-shrink-0" />
           </Button>
         </div>
