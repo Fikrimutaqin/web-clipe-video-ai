@@ -1,124 +1,129 @@
 "use client";
 
 import * as React from "react";
-import { Play, Check, Edit3, X, ArrowUpDown, ChevronDown } from "lucide-react";
-import { Card } from "../ui/Card";
-import { Button } from "../ui/Button";
-import { ViralityScore } from "../ui/ViralityScore";
-import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { PlatformBadge } from "@/components/ui/PlatformBadge";
+import { ViralityScore } from "@/components/ui/ViralityScore";
+import { Play, Check, Scissors, X, RefreshCw, Sparkles, Filter } from "lucide-react";
+import type { ClipResult } from "./ClipAIClient";
 
-interface Clip {
-  id: string;
-  title: string;
-  thumbnail: string;
-  duration: string;
-  start_time: string;
-  end_time: string;
-  score: number;
-  score_color: string;
-  caption: string;
-  platform_recommendation: string;
+interface Props {
+  results: ClipResult[];
+  onReset: () => void;
 }
 
-interface ResultsGridProps {
-  clips: Clip[];
-}
-
-export function ResultsGrid({ clips }: ResultsGridProps) {
-  const [expandedId, setExpandedId] = React.useState<string | null>(null);
-
+export function ResultsGrid({ results, onReset }: Props) {
   return (
-    <div className="space-y-10 py-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-         <div>
-            <h2 className="text-3xl font-manrope font-[900] text-white tracking-tight">AI found {clips.length} viral clips</h2>
-            <p className="text-neutral-500 font-medium mt-1">Ready to export to your favorite platforms</p>
-         </div>
-         
-         <div className="flex items-center gap-3">
-            <div className="bg-white/5 border border-white/5 rounded-2xl px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-white/10 transition-all">
-               <ArrowUpDown size={14} className="text-neutral-500" />
-               <span className="text-[10px] font-black text-white uppercase tracking-widest">Sort by Score</span>
-               <ChevronDown size={14} className="text-neutral-500" />
-            </div>
-         </div>
+    <div className="space-y-8 animate-in fade-in duration-500 w-full max-w-[1400px] mx-auto pb-10">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 p-6 md:p-8 bg-neutral-900/50 border border-neutral-800 rounded-3xl">
+        <div>
+           <h2 className="text-2xl sm:text-3xl font-bold font-manrope text-white flex items-center gap-3">
+             <div className="p-2 bg-brand-cyan/10 text-brand-cyan rounded-xl">
+               <Sparkles className="w-6 h-6" />
+             </div>
+             AI found {results.length} viral clips
+           </h2>
+           <p className="text-neutral-400 mt-2 font-medium">Review the generated clips, edit them in the studio, or post directly.</p>
+        </div>
+        
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+          <div className="relative group">
+            <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 group-focus-within:text-brand-blue" />
+            <select className="bg-background-surface border border-neutral-700 text-sm font-bold text-white rounded-xl pl-9 pr-8 py-3 outline-none focus:border-brand-blue w-full appearance-none cursor-pointer">
+              <option>Sort by: Virality Score</option>
+              <option>Sort by: Duration</option>
+              <option>Sort by: Title</option>
+            </select>
+          </div>
+          <Button variant="outline" onClick={onReset} className="px-5 py-3 rounded-xl gap-2 shadow-none hover:bg-neutral-800 hover:text-white">
+            <RefreshCw className="w-4 h-4" /> Start New
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-        {clips.map((clip) => (
-          <Card key={clip.id} className="group flex flex-col bg-[#161B2E] border-white/5 hover:border-primary/30 transition-all duration-500 rounded-[40px] overflow-hidden">
-             {/* Thumbnail Area */}
-             <div className="aspect-[9/16] relative overflow-hidden bg-black/20">
-                <img src={clip.thumbnail} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={clip.title} />
-                
-                {/* Overlays */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60" />
-                
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                   <div className="w-16 h-16 rounded-full bg-primary/90 text-white flex items-center justify-center shadow-glow">
-                      <Play size={24} fill="currentColor" />
-                   </div>
-                </div>
-
-                {/* Badges */}
-                <div className="absolute top-6 right-6">
-                   <ViralityScore score={clip.score} className="scale-110 shadow-2xl" />
-                </div>
-                
-                <div className="absolute top-6 left-6">
-                   <div className="px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-black text-white uppercase tracking-widest">
-                      {clip.platform_recommendation}
-                   </div>
-                </div>
-
-                <div className="absolute bottom-6 left-6 right-6">
-                   <div className="flex items-center justify-between">
-                      <div className="px-2 py-1 rounded-lg bg-black/60 backdrop-blur-md text-[9px] font-black text-white uppercase tracking-widest">
-                         {clip.duration}
-                      </div>
-                      <div className="text-[9px] font-black text-white/60 uppercase tracking-widest">
-                         {clip.start_time} - {clip.end_time}
-                      </div>
-                   </div>
-                </div>
-             </div>
-
-             {/* Content Area */}
-             <div className="p-8 flex-1 flex flex-col">
-                <h4 className="text-xl font-manrope font-[900] text-white mb-4 leading-tight">{clip.title}</h4>
-                
-                <div className="space-y-3 flex-1">
-                   <p className={cn(
-                     "text-[13px] font-medium text-neutral-400 leading-relaxed",
-                     expandedId !== clip.id && "line-clamp-3"
-                   )}>
-                      {clip.caption}
-                   </p>
-                   <button 
-                     onClick={() => setExpandedId(expandedId === clip.id ? null : clip.id)}
-                     className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
-                   >
-                      {expandedId === clip.id ? "Show less" : "See full caption"}
-                   </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mt-8">
-                   <Button size="lg" className="bg-success hover:bg-success/90 text-[10px] font-black uppercase tracking-widest rounded-2xl h-14">
-                      <Check size={18} className="mr-2" />
-                      Accept
-                   </Button>
-                   <Button variant="outline" size="lg" className="border-white/10 hover:bg-primary/20 hover:border-primary/40 text-[10px] font-black uppercase tracking-widest rounded-2xl h-14">
-                      <Edit3 size={18} className="mr-2 text-primary" />
-                      Edit
-                   </Button>
-                   <Button variant="ghost" className="col-span-2 text-neutral-600 hover:text-white font-bold text-[10px] uppercase tracking-widest">
-                      Skip Recommendation
-                   </Button>
-                </div>
-             </div>
-          </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
+        {results.map((clip) => (
+          <ClipCard key={clip.id} clip={clip} />
         ))}
       </div>
     </div>
+  );
+}
+
+function ClipCard({ clip }: { clip: ClipResult }) {
+  const [expanded, setExpanded] = React.useState(false);
+
+  return (
+    <Card className="flex flex-col overflow-hidden group border-neutral-800 hover:border-neutral-600 bg-background-surface transition-colors duration-300 h-full rounded-[1.5rem]">
+      {/* Thumbnail Area - Aspect Vertical 9:16 approx */}
+      <div className="relative aspect-[9/13] bg-neutral-900 overflow-hidden shrink-0 border-b border-neutral-800">
+         {clip.thumbnailUrl ? (
+           // eslint-disable-next-line @next/next/no-img-element
+           <img src={clip.thumbnailUrl} alt={clip.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+         ) : (
+           <div className="w-full h-full bg-gradient-dark flex items-center justify-center p-6 text-center text-neutral-700">
+              <Play className="w-16 h-16 opacity-30 mb-2" />
+           </div>
+         )}
+         
+         {/* Top overalys */}
+         <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none">
+           <PlatformBadge platform={clip.platform} className="bg-black/60 backdrop-blur-md shadow-sm border border-white/5 py-1 px-3" />
+           <ViralityScore score={clip.viralityScore} className="bg-black/60 backdrop-blur-md shadow-sm border border-white/5 py-1 px-3" showIcon />
+         </div>
+
+         {/* Bottom overlays */}
+         <div className="absolute bottom-4 left-4 pointer-events-none">
+           <Badge variant="neutral" className="bg-black/70 backdrop-blur-md text-white border-transparent text-sm py-1 px-3">
+             {clip.duration}
+           </Badge>
+         </div>
+
+         {/* Center Play Button Overlay on Hover */}
+         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
+           <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white scale-90 group-hover:scale-100 transition-transform shadow-[0_0_30px_rgba(255,255,255,0.3)]">
+             <Play className="w-6 h-6 fill-white ml-1" />
+           </div>
+         </div>
+      </div>
+
+      {/* Content Area */}
+      <div className="p-6 flex flex-col flex-1">
+        <h3 className="text-xl font-bold font-manrope text-white line-clamp-1 mb-1 group-hover:text-brand-blue transition-colors" title={clip.title}>{clip.title}</h3>
+        <p className="text-xs font-mono font-bold text-neutral-500 mb-4 bg-neutral-800/80 px-2 py-1 rounded-md w-max border border-neutral-800">{clip.timestamp}</p>
+        
+        <div className="mb-6 flex-1">
+          <p className="text-sm font-bold text-neutral-400 mb-1.5 uppercase tracking-widest">Caption Sugesstion</p>
+          <div className="text-sm text-neutral-300 leading-relaxed bg-neutral-900/50 p-3 rounded-lg border border-neutral-800">
+            {expanded || clip.caption.length <= 65 
+              ? clip.caption 
+              : `${clip.caption.substring(0, 65)}...`}
+            {clip.caption.length > 65 && (
+              <span 
+                className="text-brand-cyan cursor-pointer hover:underline font-bold ml-1"
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded ? "Show less" : "See more"}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="grid grid-cols-5 gap-3 pt-4 border-t border-neutral-800 mt-auto">
+          <Button variant="primary" className="col-span-2 bg-success hover:bg-success/90 shadow-[0_0_20px_-5px_#10B981] gap-1.5 rounded-xl">
+            <Check className="w-4 h-4" /> Accept
+          </Button>
+          <Button variant="secondary" className="col-span-2 bg-brand-blue/10 border border-brand-blue/30 text-brand-blue hover:bg-brand-blue hover:border-brand-blue hover:text-white transition-colors shadow-none gap-1.5 rounded-xl">
+            <Scissors className="w-4 h-4" /> Edit
+          </Button>
+          <Button variant="ghost" className="col-span-1 border-2 border-neutral-800 bg-neutral-900 hover:bg-neutral-800 hover:border-neutral-700 px-0 shadow-none rounded-xl text-neutral-400 hover:text-white transition-all">
+            <X className="w-5 h-5 flex-shrink-0" />
+          </Button>
+        </div>
+      </div>
+    </Card>
   );
 }

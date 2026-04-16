@@ -1,181 +1,158 @@
 "use client";
 
 import * as React from "react";
-import { Upload, Link as LinkIcon, Zap, Check } from "lucide-react";
-import { Button } from "../ui/Button";
-import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { UploadCloud, Youtube, Zap, BrainCircuit, FileVideo } from "lucide-react";
 
-interface UploadZoneProps {
-  onAnalyze: (data: { file?: File; url?: string; mode: string }) => void;
-  isLoading?: boolean;
+interface Props {
+  onAnalyze: (data: { file?: File | null, url?: string, mode: "quick" | "deep" }) => void;
 }
 
-export function UploadZone({ onAnalyze, isLoading }: UploadZoneProps) {
-  const [dragActive, setDragActive] = React.useState(false);
+export function UploadZone({ onAnalyze }: Props) {
   const [file, setFile] = React.useState<File | null>(null);
   const [url, setUrl] = React.useState("");
   const [mode, setMode] = React.useState<"quick" | "deep">("quick");
+  const [isDragging, setIsDragging] = React.useState(false);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
+    if (e.type === "dragenter" || e.type === "dragover") setIsDragging(true);
+    else if (e.type === "dragleave") setIsDragging(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setDragActive(false);
+    setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       setFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      setUrl("");
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10">
-      <div className="text-center space-y-2">
-         <h2 className="text-3xl font-manrope font-[900] text-white">Upload Video</h2>
-         <p className="text-neutral-500 font-medium">Transform your long content into viral clips in seconds</p>
+    <div className="space-y-8 max-w-4xl mx-auto mt-4">
+      <div className="text-center space-y-3">
+        <h1 className="text-3xl md:text-4xl font-bold font-manrope text-white tracking-tight">Generate Clips with AI</h1>
+        <p className="text-neutral-400 text-lg">Upload your source video or provide a YouTube link to get started.</p>
       </div>
 
-      <div className="space-y-8">
-        {/* Drop Zone */}
+      <Card className="p-8 md:p-10 border-neutral-800">
+        {/* Drag & Drop Zone */}
         <div 
-          onDragEnter={handleDrag}
-          onDragOver={handleDrag}
-          onDragLeave={handleDrag}
-          onDrop={handleDrop}
-          className={cn(
-            "relative border-2 border-dashed rounded-[40px] p-12 transition-all group flex flex-col items-center justify-center text-center",
-            dragActive ? "border-primary bg-primary/5" : "border-white/10 hover:border-white/20 bg-white/5",
-            file && "border-success/50 bg-success/5"
-          )}
+          className={`relative border-2 border-dashed rounded-[2rem] p-12 text-center transition-all duration-300 flex flex-col items-center justify-center cursor-pointer ${
+            isDragging ? "border-brand-blue bg-brand-blue/5 scale-[1.01]" : 
+            file ? "border-success bg-success/5" : "border-neutral-700 hover:border-neutral-500 hover:bg-neutral-900/80 bg-neutral-900/40"
+          }`}
+          onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
+          onClick={() => document.getElementById('file-upload')?.click()}
         >
           <input 
-            type="file" 
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
-            onChange={handleChange}
-            accept="video/*"
+            type="file" id="file-upload" className="hidden" 
+            accept=".mp4,.mov,.avi,.mkv" 
+            onChange={e => {
+               if (e.target.files?.[0]) {
+                 setFile(e.target.files[0]);
+                 setUrl("");
+               }
+            }}
           />
-          
-          <div className="w-20 h-20 rounded-[32px] bg-gradient-ai flex items-center justify-center mb-6 shadow-glow group-hover:scale-110 transition-transform">
-            {file ? <Check className="text-white w-10 h-10" /> : <Upload className="text-white w-10 h-10" />}
-          </div>
-          
           {file ? (
-            <div className="space-y-1">
-               <p className="text-white font-bold">{file.name}</p>
-               <p className="text-neutral-500 text-xs">{(file.size / (1024 * 1024)).toFixed(2)} MB</p>
-            </div>
+             <div className="flex flex-col items-center">
+               <div className="p-5 bg-success/10 text-success rounded-full mb-4 shadow-[0_0_20px_-5px_#10B981]">
+                 <FileVideo className="w-10 h-10" />
+               </div>
+               <p className="text-xl font-bold text-white mb-2">{file.name}</p>
+               <p className="text-sm text-success font-bold uppercase tracking-widest">Ready for analysis</p>
+             </div>
           ) : (
-            <div className="space-y-2">
-              <p className="text-xl font-manrope font-bold text-white">Drag & drop your video here</p>
-              <p className="text-neutral-500 text-sm">or click to browse from your device</p>
-              <div className="pt-4 flex items-center justify-center gap-4 text-[10px] font-black text-neutral-600 uppercase tracking-widest leading-none">
-                 <span>MP4</span>
-                 <div className="w-1 h-1 rounded-full bg-neutral-800" />
-                 <span>MOV</span>
-                 <div className="w-1 h-1 rounded-full bg-neutral-800" />
-                 <span>AVI</span>
-                 <div className="w-1 h-1 rounded-full bg-neutral-800" />
-                 <span>MKV</span>
-              </div>
+            <div className="flex flex-col items-center outline-none">
+               <div className="p-5 bg-neutral-800 text-neutral-400 rounded-full mb-5">
+                 <UploadCloud className="w-10 h-10" />
+               </div>
+               <p className="text-lg md:text-xl font-bold text-white mb-2">Drag & drop your video here or click to browse</p>
+               <p className="text-sm font-medium text-neutral-500">Accepted: MP4, MOV, AVI, MKV — Max size: 10GB</p>
             </div>
           )}
         </div>
 
-        {/* URL Input */}
-        <div className="relative group">
-           <div className="absolute left-5 top-1/2 -translate-y-1/2 text-neutral-500 group-focus-within:text-primary transition-colors">
-              <LinkIcon size={18} />
-           </div>
-           <input 
-             type="text"
-             value={url}
-             onChange={(e) => setUrl(e.target.value)}
-             placeholder="OR paste a YouTube URL"
-             className="w-full h-16 bg-white/5 border border-white/5 rounded-2xl pl-14 pr-6 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-primary/50 transition-all"
-           />
+        <div className="flex items-center gap-4 my-8">
+          <div className="flex-1 h-px bg-neutral-800" />
+          <span className="text-xs font-bold text-neutral-500 shadow-xl uppercase tracking-widest bg-background-surface px-4 py-2 rounded-full border border-neutral-800">OR</span>
+          <div className="flex-1 h-px bg-neutral-800" />
+        </div>
+
+        {/* YouTube Input */}
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <Youtube className="w-6 h-6 text-brand-blue" />
+          </div>
+          <input
+            type="url"
+            placeholder="Paste a YouTube URL"
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              if (e.target.value) setFile(null);
+            }}
+            disabled={!!file}
+            className="w-full bg-neutral-900 border border-neutral-800 hover:border-neutral-600 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue rounded-xl py-4 pl-14 pr-4 font-medium text-white placeholder-neutral-500 outline-none transition-all disabled:opacity-50 disabled:hover:border-neutral-800"
+          />
         </div>
 
         {/* Mode Selector */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-           {[
-             { id: 'quick', title: 'Quick Analysis', desc: 'Results in ~1 min. Ideal for short content.', icon: Zap },
-             { id: 'deep', title: 'Deep Analysis', desc: 'Results in ~5 min. Most accurate scoring.', icon: BarChart3 }
-           ].map((m) => (
+        <div className="mt-10">
+          <p className="text-sm font-bold text-neutral-400 mb-4 uppercase tracking-widest">Analysis Mode</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
              <div 
-               key={m.id}
-               onClick={() => setMode(m.id as any)}
-               className={cn(
-                 "p-5 rounded-3xl border cursor-pointer transition-all",
-                 mode === m.id ? "bg-primary/10 border-primary/50" : "bg-white/5 border-white/5 hover:border-white/10"
-               )}
+               onClick={() => setMode("quick")}
+               className={`p-5 rounded-2xl border-2 cursor-pointer transition-all ${mode === "quick" ? "border-brand-blue bg-brand-blue/10 scale-[1.02]" : "border-neutral-800 hover:border-neutral-700 bg-neutral-900/50"}`}
              >
-                <div className="flex items-center gap-4">
-                   <div className={cn(
-                     "w-10 h-10 rounded-xl flex items-center justify-center",
-                     mode === m.id ? "bg-primary text-white" : "bg-white/5 text-neutral-500"
-                   )}>
-                      <m.icon size={20} />
-                   </div>
-                   <div>
-                      <h4 className="font-bold text-white text-sm">{m.title}</h4>
-                      <p className="text-[10px] text-neutral-500 font-medium">{m.desc}</p>
-                   </div>
-                   <div className="ml-auto">
-                      <div className={cn(
-                        "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
-                        mode === m.id ? "border-primary bg-primary" : "border-neutral-800"
-                      )}>
-                        {mode === m.id && <Check size={12} className="text-white" />}
-                      </div>
-                   </div>
-                </div>
+               <div className="flex items-center gap-3 mb-2">
+                 <div className={`p-2 rounded-xl ${mode === "quick" ? "bg-brand-blue border-brand-blue" : "bg-neutral-800"}`}>
+                   <Zap className={`w-5 h-5 ${mode === "quick" ? "text-white" : "text-neutral-400"}`} />
+                 </div>
+                 <p className={`font-bold text-lg ${mode === "quick" ? "text-white" : "text-neutral-300"}`}>Quick Analysis</p>
+               </div>
+               <p className="text-sm text-neutral-400 leading-relaxed pl-[3.25rem]">~1 minute. Extracts highlights quickly using robust models.</p>
              </div>
-           ))}
+
+             <div 
+               onClick={() => setMode("deep")}
+               className={`p-5 rounded-2xl border-2 cursor-pointer transition-all ${mode === "deep" ? "border-brand-indigo bg-brand-indigo/10 scale-[1.02]" : "border-neutral-800 hover:border-neutral-700 bg-neutral-900/50"}`}
+             >
+               <div className="flex items-center gap-3 mb-2">
+                 <div className={`p-2 rounded-xl ${mode === "deep" ? "bg-brand-indigo border-brand-indigo" : "bg-neutral-800"}`}>
+                   <BrainCircuit className={`w-5 h-5 ${mode === "deep" ? "text-white" : "text-neutral-400"}`} />
+                 </div>
+                 <p className={`font-bold text-lg ${mode === "deep" ? "text-white" : "text-neutral-300"}`}>Deep Analysis</p>
+               </div>
+               <p className="text-sm text-neutral-400 leading-relaxed pl-[3.25rem]">~5 minutes. More accurate, analyzes full visual context.</p>
+             </div>
+          </div>
         </div>
 
-        {/* Action */}
-        <Button 
-          onClick={() => onAnalyze({ file: file || undefined, url: url || undefined, mode })}
-          disabled={(!file && !url) || isLoading}
-          className="w-full h-16 rounded-[24px] shadow-glow text-xs font-black uppercase tracking-widest gap-2"
-        >
-          {isLoading ? "Starting..." : "Analyze Video"}
-          {!isLoading && <Zap size={18} className="fill-current" />}
-        </Button>
-      </div>
+        {/* Submit Button */}
+        <div className="mt-10 flex flex-col sm:flex-row justify-end items-center gap-4 pt-8 border-t border-neutral-800">
+           <Button 
+             variant="primary" 
+             size="lg" 
+             disabled={!file && !url.trim()}
+             onClick={() => onAnalyze({ file, url, mode })}
+             className="w-full sm:w-auto px-12 h-14 rounded-xl gap-2 text-base font-bold shadow-glow"
+           >
+             <WandIcon /> Analyze Video
+           </Button>
+        </div>
+      </Card>
     </div>
   );
 }
 
-function BarChart3({ size, className }: { size?: number, className?: string }) {
+function WandIcon() {
   return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width={size || 24} 
-      height={size || 24} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
-    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>
   );
 }

@@ -1,20 +1,23 @@
-INFO:     Started server process [3625]
+INFO:     Started server process [5305]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-INFO:app.main:Request: POST http://localhost:8000/api/v1/auth/google
-INFO:app.main:Response status: 200
-INFO:     127.0.0.1:49552 - "POST /api/v1/auth/google HTTP/1.1" 200 OK
+INFO:app.main:Request: GET http://localhost:8000/api/v1/jobs//clips
+INFO:app.main:Response status: 404
+INFO:     127.0.0.1:49756 - "GET /api/v1/jobs//clips HTTP/1.1" 404 Not Found
 INFO:app.main:Request: GET http://localhost:8000/api/v1/dashboard/summary
 INFO:app.main:Response status: 200
-INFO:     127.0.0.1:49556 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
-INFO:app.main:Request: GET http://localhost:8000/api/v1/dashboard/summary
+INFO:     127.0.0.1:49761 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
+INFO:app.main:Request: POST http://localhost:8000/api/v1/videos/analyze
+INFO:app.main:Response status: 400
+INFO:     127.0.0.1:49769 - "POST /api/v1/videos/analyze HTTP/1.1" 400 Bad Request
+INFO:app.main:Request: GET http://localhost:8000/api/v1/jobs//clips
+INFO:app.main:Response status: 404
+INFO:     127.0.0.1:49769 - "GET /api/v1/jobs//clips HTTP/1.1" 404 Not Found
+INFO:app.main:Request: GET http://localhost:8000/api/v1/jobs/demo-job-id/clips
 INFO:app.main:Response status: 200
-INFO:     127.0.0.1:49582 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
-INFO:app.main:Request: GET http://localhost:8000/api/v1/dashboard/summary
-INFO:app.main:Response status: 200
-INFO:     127.0.0.1:49604 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49771 - "GET /api/v1/jobs/demo-job-id/clips HTTP/1.1" 200 OK
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [3625]
+INFO:     Finished server process [5305]
