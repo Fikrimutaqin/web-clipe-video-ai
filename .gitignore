@@ -35,3 +35,6 @@ minio_data/
 # Idea
 .vscode/
 .idea/
+
+backend/venv/
+venv/
