@@ -38,3 +38,6 @@ minio_data/
 
 backend/venv/
 venv/
+backend/api.log
+backend/worker.log
+
