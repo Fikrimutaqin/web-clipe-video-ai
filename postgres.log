@@ -17,3 +17,9 @@
 2026-04-12 00:01:59.218 WIB [17081] LOG:  checkpoint complete: wrote 179 buffers (1.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=17.914 s, sync=0.011 s, total=17.930 s; sync files=140, longest=0.001 s, average=0.001 s; distance=945 kB, estimate=945 kB
 2026-04-12 00:11:41.216 WIB [17081] LOG:  checkpoint starting: time
 2026-04-12 00:11:42.342 WIB [17081] LOG:  checkpoint complete: wrote 12 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.121 s, sync=0.002 s, total=1.127 s; sync files=8, longest=0.001 s, average=0.001 s; distance=1 kB, estimate=851 kB
+2026-04-12 00:48:58.245 WIB [17079] LOG:  received smart shutdown request
+2026-04-12 00:48:58.258 WIB [17079] LOG:  background worker "logical replication launcher" (PID 17086) exited with exit code 1
+2026-04-12 00:48:58.259 WIB [17081] LOG:  shutting down
+2026-04-12 00:48:58.260 WIB [17081] LOG:  checkpoint starting: shutdown immediate
+2026-04-12 00:48:58.269 WIB [17081] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.001 s, total=0.009 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=766 kB
+2026-04-12 00:48:58.280 WIB [17079] LOG:  database system is shut down

@@ -1,78 +1,89 @@
-import { Calendar, MoreVertical, Youtube, Instagram, Twitter } from "lucide-react";
-import { Card } from "../ui/Card";
-import { Button } from "../ui/Button";
+"use client";
 
-interface PublishQueueProps {
-  queue?: Array<{
-    id: string;
-    title: string;
-    platform: string;
-    scheduled_at: string;
-    status: string;
-    thumbnail: string;
-  }>;
-  isLoading?: boolean;
+import * as React from "react";
+import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PlatformBadge, Platform } from "@/components/ui/PlatformBadge";
+import { Badge } from "@/components/ui/Badge";
+import { CalendarClock, ChevronRight, MoreHorizontal, Image as ImageIcon } from "lucide-react";
+import Link from "next/link";
+import type { DashboardData } from "@/types/dashboard";
+
+interface Props {
+  queue?: DashboardData['publish_queue'];
+  isLoading: boolean;
 }
 
-export function PublishQueue({ queue, isLoading }: PublishQueueProps) {
-  if (isLoading || !queue) {
+export function PublishQueue({ queue, isLoading }: Props) {
+  if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="h-6 w-48 bg-white/5 rounded animate-pulse" />
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-20 rounded-2xl bg-white/5 animate-pulse" />
-        ))}
-      </div>
+      <Card variant="flat" className="p-6 h-full border-neutral-800">
+        <Skeleton className="h-6 w-40 mb-6" />
+        <div className="space-y-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex gap-4 items-center">
+              <Skeleton className="w-14 h-14 rounded-lg shrink-0" />
+              <div className="flex-1">
+                <Skeleton className="h-4 w-3/4 mb-2" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="w-16 h-6 rounded-full" />
+            </div>
+          ))}
+        </div>
+      </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-         <h3 className="font-manrope font-[800] text-xl text-white">Publish Queue</h3>
-         <Button variant="ghost" size="sm" className="text-neutral-500 hover:text-white font-bold text-xs uppercase tracking-widest">
-           View Queue
-         </Button>
+    <Card variant="flat" className="p-6 h-full border-neutral-800 flex flex-col">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold font-manrope text-white flex items-center gap-2">
+          <CalendarClock className="w-5 h-5 text-brand-blue" />
+          Publish Queue
+        </h2>
+        <Link href="/queue" className="text-sm font-medium text-brand-blue hover:text-brand-cyan flex items-center transition-colors">
+          View All <ChevronRight className="w-4 h-4 ml-0.5" />
+        </Link>
       </div>
 
-      <div className="space-y-3">
-        {queue.map((item) => (
-          <div key={item.id} className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all group">
-             <div className="w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                <img src={item.thumbnail} className="w-full h-full object-cover" alt={item.title} />
-             </div>
-             
-             <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                   <div className="w-4 h-4 rounded bg-primary/20 flex items-center justify-center">
-                      <div className="w-2 h-2 bg-primary rounded-full" />
-                   </div>
-                   <h4 className="text-xs font-bold text-white truncate">{item.title}</h4>
-                </div>
-                <div className="flex items-center gap-3">
-                   <p className="text-[10px] text-neutral-500 font-bold uppercase">{item.scheduled_at}</p>
-                   <div className="w-1 h-1 rounded-full bg-neutral-700" />
-                   <p className="text-[10px] text-brand-cyan font-black uppercase tracking-tighter">{item.platform}</p>
-                </div>
-             </div>
+      <div className="space-y-1 flex-1">
+        {queue?.length ? queue.slice(0, 4).map((item) => (
+          <div key={item.id} className="flex items-center gap-4 group p-2 -mx-2 rounded-xl hover:bg-neutral-800/50 transition-colors">
+            <div className="w-14 h-14 rounded-lg bg-neutral-900 border border-neutral-800 overflow-hidden shrink-0 relative flex items-center justify-center text-neutral-600">
+              {item.thumbnailUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <ImageIcon className="w-5 h-5" />
+              )}
+            </div>
+            
+            <div className="flex-1 min-w-0 pr-4">
+              <h4 className="text-base font-bold text-white truncate mb-1">{item.title}</h4>
+              <div className="flex items-center gap-2 text-xs font-medium text-neutral-400">
+                <PlatformBadge platform={item.platform as Platform} />
+                <span className="opacity-50">•</span>
+                <span>{item.scheduledAt}</span>
+              </div>
+            </div>
 
-             <div className="px-2 py-1 rounded-lg bg-white/5 border border-white/5 text-[9px] font-black text-white uppercase opacity-0 group-hover:opacity-100 transition-opacity">
-                {item.status}
-             </div>
-             
-             <button className="p-2 text-neutral-600 hover:text-white">
-                <MoreVertical size={16} />
-             </button>
+            <div className="shrink-0 flex items-center gap-3">
+              <Badge variant={item.status === 'scheduled' ? 'warning' : item.status === 'processing' ? 'info' : item.status === 'failed' ? 'error' : 'success'}>
+                {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+              </Badge>
+              <button className="text-neutral-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 p-1">
+                <MoreHorizontal className="w-5 h-5" />
+              </button>
+            </div>
           </div>
-        ))}
-        
-        {queue.length === 0 && (
-          <div className="py-10 text-center border-2 border-dashed border-white/5 rounded-3xl">
-             <Calendar className="w-8 h-8 text-neutral-700 mx-auto mb-3" />
-             <p className="text-sm text-neutral-500 font-medium">No items scheduled</p>
+        )) : (
+          <div className="flex flex-col items-center justify-center h-40 text-neutral-500">
+            <CalendarClock className="w-10 h-10 mb-3 opacity-20" />
+            <p className="text-sm">Your queue is empty</p>
           </div>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

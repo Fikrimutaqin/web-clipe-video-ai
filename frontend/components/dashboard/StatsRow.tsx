@@ -1,119 +1,108 @@
-import { 
-  TrendingUp, 
-  TrendingDown,
-  Cloud, 
-  Share2, 
-  Zap,
-  BarChart3
-} from "lucide-react";
-import { Card } from "../ui/Card";
-import { StorageBar } from "../ui/StorageBar";
-import { cn } from "@/lib/utils";
+"use client";
 
-interface StatsRowProps {
-  stats?: {
-    total_clips: { value: number; trend: number; is_up: boolean };
-    posts_published: { value: number; platforms: string[] };
-    storage: { used_gb: number; total_gb: number; percentage: number };
-    avg_virality: { value: number };
-  };
-  isLoading?: boolean;
+import * as React from "react";
+import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StorageBar } from "@/components/ui/StorageBar";
+import { TrendingUp, TrendingDown, Video, Send, HardDrive, Zap } from "lucide-react";
+import type { DashboardData } from "@/types/dashboard";
+
+interface Props {
+  stats?: DashboardData['stats'];
+  isLoading: boolean;
 }
 
-export function StatsRow({ stats, isLoading }: StatsRowProps) {
-  if (isLoading || !stats) {
+export function StatsRow({ stats, isLoading }: Props) {
+  if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-32 rounded-[32px] bg-white/5 animate-pulse" />
+          <Card key={i} className="p-6">
+            <div className="flex justify-between items-start mb-4">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-8 rounded-lg" />
+            </div>
+            <Skeleton className="h-8 w-16 mb-2" />
+            <Skeleton className="h-4 w-28" />
+          </Card>
         ))}
       </div>
     );
   }
 
+  if (!stats) return null;
+
+  const totalClips = stats.totalClips || { value: 0, trend: 0 };
+  const postsPublished = stats.postsPublished || { value: 0, platforms: [] };
+  const storageUsed = stats.storageUsed || { usedGB: 0, totalGB: 100 };
+  const avgViralityScore = stats.avgViralityScore || { value: 0, label: "Medium" };
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* Total Clips */}
-      <Card className="bg-[#161B2E] border-white/5 p-6 rounded-[32px] group hover:border-primary/20 transition-all">
-        <div className="flex justify-between items-start">
-           <div>
-              <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Total Clips</p>
-              <h3 className="text-3xl font-manrope font-[900] text-white">{stats.total_clips.value.toLocaleString()}</h3>
-           </div>
-           <div className={cn(
-             "flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold",
-             stats.total_clips.is_up ? "text-success bg-success/10" : "text-error bg-error/10"
-           )}>
-             {stats.total_clips.trend}%
-             {stats.total_clips.is_up ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-           </div>
+      <Card className="p-5">
+        <div className="flex justify-between items-start mb-4">
+          <p className="text-sm font-medium text-neutral-400 tracking-wide">Total Clips</p>
+          <div className="p-2 bg-brand-blue/10 rounded-lg text-brand-blue">
+            <Video className="w-4 h-4" />
+          </div>
         </div>
-        <div className="mt-4 flex items-center gap-2 text-neutral-500">
-           <Zap size={12} className="text-primary" />
-           <span className="text-[10px] font-medium italic">AI Optimized</span>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-3xl font-bold font-manrope text-white">{totalClips.value}</h2>
+          <span className={`text-xs font-bold flex items-center ${totalClips.trend >= 0 ? "text-success" : "text-error"}`}>
+            {totalClips.trend >= 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : <TrendingDown className="w-3 h-3 mr-1" />}
+            {Math.abs(totalClips.trend)}%
+          </span>
         </div>
       </Card>
 
       {/* Posts Published */}
-      <Card className="bg-[#161B2E] border-white/5 p-6 rounded-[32px] group hover:border-brand-cyan/20 transition-all">
-        <div className="flex justify-between items-start">
-           <div>
-              <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Posts Published</p>
-              <h3 className="text-3xl font-manrope font-[900] text-white">{stats.posts_published.value}</h3>
-           </div>
-           <div className="flex -space-x-2">
-              {stats.posts_published.platforms.map((p, i) => (
-                <div key={i} className="w-6 h-6 rounded-full bg-neutral-800 border-2 border-[#161B2E] flex items-center justify-center">
-                   <div className="w-3 h-3 bg-neutral-400 rounded-sm" />
-                </div>
-              ))}
-           </div>
+      <Card className="p-5">
+        <div className="flex justify-between items-start mb-4">
+          <p className="text-sm font-medium text-neutral-400 tracking-wide">Posts Published</p>
+          <div className="p-2 bg-brand-cyan/10 rounded-lg text-brand-cyan">
+            <Send className="w-4 h-4" />
+          </div>
         </div>
-        <div className="mt-4 flex items-center gap-2 text-neutral-500">
-           <BarChart3 size={12} className="text-brand-cyan" />
-           <span className="text-[10px] font-medium italic">Highest engagement on Friday</span>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-3xl font-bold font-manrope text-white">{postsPublished.value}</h2>
         </div>
+        <p className="text-xs text-neutral-400 mt-2">
+          Across {postsPublished.platforms?.length || 0} platform{(postsPublished.platforms?.length || 0) !== 1 ? 's' : ''}
+        </p>
       </Card>
 
       {/* Storage Used */}
-      <Card className="bg-[#161B2E] border-white/5 p-6 rounded-[32px] group hover:border-warning/20 transition-all">
-        <div className="flex justify-between items-start">
-           <div>
-              <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Storage used</p>
-              <h3 className="text-3xl font-manrope font-[900] text-white">{stats.storage.used_gb}GB</h3>
-           </div>
-           <Cloud className="text-neutral-500" size={20} />
+      <Card className="p-5">
+        <div className="flex justify-between items-start mb-4">
+          <p className="text-sm font-medium text-neutral-400 tracking-wide">Storage Used</p>
+          <div className="p-2 bg-neutral-800 rounded-lg text-neutral-400">
+            <HardDrive className="w-4 h-4" />
+          </div>
         </div>
-        <div className="mt-5">
-           <StorageBar 
-             value={stats.storage.percentage} 
-             className="h-2 rounded-full bg-black/40" 
-             barClassName="bg-gradient-primary shadow-glow" 
-           />
-           <div className="flex justify-between mt-2">
-              <span className="text-[9px] font-bold text-neutral-500">{stats.storage.percentage}% Full</span>
-              <span className="text-[9px] font-bold text-neutral-500">{stats.storage.total_gb}GB CAP</span>
-           </div>
+        <div className="flex items-baseline gap-1 mb-3">
+          <h2 className="text-3xl font-bold font-manrope text-white">{storageUsed.usedGB}</h2>
+          <span className="text-sm text-neutral-400">/ {storageUsed.totalGB} GB</span>
         </div>
+        <StorageBar used={storageUsed.usedGB} total={storageUsed.totalGB} />
       </Card>
 
-      {/* Virality Score */}
-      <Card className="bg-[#161B2E] border-white/5 p-6 rounded-[32px] group hover:border-success/20 transition-all">
-        <div className="flex justify-between items-start">
-           <div>
-              <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Avg Virality</p>
-              <div className="flex items-baseline gap-1">
-                 <h3 className="text-3xl font-manrope font-[900] text-white">{stats.avg_virality.value}</h3>
-                 <span className="text-sm font-bold text-success">/100</span>
-              </div>
-           </div>
-           <div className="w-10 h-10 rounded-full border-2 border-success/20 flex items-center justify-center">
-              <div className="w-6 h-6 rounded-full border-2 border-success border-t-transparent animate-spin-slow" />
-           </div>
+      {/* Avg Virality */}
+      <Card className="p-5 flex flex-col justify-between">
+        <div className="flex justify-between items-start mb-4">
+          <p className="text-sm font-medium text-neutral-400 tracking-wide">Avg Virality</p>
+          <div className="p-2 bg-warning/10 rounded-lg text-warning">
+            <Zap className="w-4 h-4" />
+          </div>
         </div>
-        <div className="mt-4 flex items-center gap-2 text-neutral-500">
-           <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-           <span className="text-[10px] font-medium italic">Top 5% of creators</span>
+        <div>
+          <div className="flex items-baseline gap-2 mb-2">
+            <h2 className="text-3xl font-bold font-manrope text-white">{avgViralityScore.value}</h2>
+            <span className="text-xs text-neutral-400 font-medium">{avgViralityScore.label}</span>
+          </div>
+          <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+            <div className="h-full bg-success transition-all duration-500" style={{ width: `${avgViralityScore.value}%` }} />
+          </div>
         </div>
       </Card>
     </div>

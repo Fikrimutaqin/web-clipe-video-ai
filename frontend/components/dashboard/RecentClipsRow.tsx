@@ -1,98 +1,97 @@
-import { Play, Share2, MoreHorizontal, Clock, CheckCircle2, ArrowUpRight } from "lucide-react";
-import { Card } from "../ui/Card";
-import { ViralityScore } from "../ui/ViralityScore";
-import { Button } from "../ui/Button";
+"use client";
 
-interface RecentClipsRowProps {
-  clips?: Array<{
-    id: string;
-    title: string;
-    thumbnail: string;
-    duration: string;
-    score: number;
-    platforms: string[];
-    status: string;
-  }>;
-  isLoading?: boolean;
+import * as React from "react";
+import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
+import { PlatformBadge, Platform } from "@/components/ui/PlatformBadge";
+import { ViralityScore } from "@/components/ui/ViralityScore";
+import { Badge } from "@/components/ui/Badge";
+import { ChevronRight, Play, Upload } from "lucide-react";
+import type { DashboardData } from "@/types/dashboard";
+import Link from "next/link";
+
+interface Props {
+  clips?: DashboardData['recent_clips'];
+  isLoading: boolean;
 }
 
-export function RecentClipsRow({ clips, isLoading }: RecentClipsRowProps) {
-  if (isLoading || !clips) {
+export function RecentClipsRow({ clips, isLoading }: Props) {
+  if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <div className="h-6 w-48 bg-white/5 rounded animate-pulse" />
-          <div className="h-6 w-16 bg-white/5 rounded animate-pulse" />
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <Skeleton className="h-6 w-32" />
         </div>
-        <div className="flex gap-6 overflow-hidden">
+        <div className="flex gap-4 overflow-x-hidden">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="min-w-[280px] h-64 rounded-[32px] bg-white/5 animate-pulse" />
+            <div key={i} className="min-w-[280px] sm:min-w-[320px] shrink-0">
+              <Skeleton className="aspect-video w-full mb-3 rounded-xl" />
+              <Skeleton className="h-5 w-48 mb-3" />
+              <div className="flex gap-2">
+                <Skeleton className="h-6 w-16" />
+                <Skeleton className="h-6 w-16" />
+              </div>
+            </div>
           ))}
         </div>
-      </div>
+      </section>
     );
   }
 
+  if (!clips || clips.length === 0) return null;
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-         <h3 className="font-manrope font-[800] text-xl text-white">Recent Clips</h3>
-         <Button variant="ghost" size="sm" className="text-neutral-500 hover:text-white font-bold text-xs uppercase tracking-widest">
-           View All
-         </Button>
+    <section>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold font-manrope text-white">Recent Clips</h2>
+        <Link href="/clips" className="text-sm font-medium text-brand-blue hover:text-brand-cyan flex items-center gap-1 transition-colors">
+          View All <ChevronRight className="w-4 h-4" />
+        </Link>
       </div>
 
-      <div className="flex gap-6 overflow-x-auto pb-4 custom-scrollbar">
+      <div className="flex gap-5 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory">
         {clips.map((clip) => (
-          <Card key={clip.id} className="min-w-[300px] group overflow-hidden bg-[#161B2E] border-white/5 hover:border-primary/30 transition-all duration-300 rounded-[32px]">
-             {/* Thumbnail */}
-             <div className="aspect-video relative overflow-hidden">
-                <img src={clip.thumbnail} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={clip.title} />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                   <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white shadow-glow">
-                     <Play size={20} fill="currentColor" />
-                   </div>
+          <div key={clip.id} className="min-w-[280px] sm:min-w-[340px] max-w-[340px] shrink-0 group snap-start cursor-pointer hover:-translate-y-1 transition-transform">
+            <div className="relative aspect-video rounded-xl bg-neutral-900 border border-neutral-800 overflow-hidden mb-3">
+              {clip.thumbnailUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={clip.thumbnailUrl} alt={clip.title} className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-neutral-700">
+                  <Play className="w-10 h-10" />
                 </div>
-                
-                {/* Badges */}
-                <div className="absolute top-4 left-4 flex flex-col gap-2">
-                   <div className="bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg flex items-center gap-1.5">
-                      <Clock size={12} className="text-white" />
-                      <span className="text-[10px] font-black text-white">{clip.duration}</span>
-                   </div>
-                </div>
-                
-                <div className="absolute top-4 right-4">
-                   <ViralityScore score={clip.score} className="scale-75 origin-top-right" />
-                </div>
-             </div>
-
-             {/* Content */}
-             <div className="p-5">
-                <div className="flex items-center gap-2 mb-2">
-                   {clip.platforms.map(p => (
-                      <div key={p} className="w-5 h-5 rounded-md bg-white/5 flex items-center justify-center">
-                         <div className="w-3 h-3 bg-neutral-500 rounded-sm" />
-                      </div>
-                   ))}
-                </div>
-                <h4 className="font-manrope font-extrabold text-white text-base truncate group-hover:text-primary transition-colors">{clip.title}</h4>
-                
-                <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/5">
-                   <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Status: <span className="text-success">{clip.status}</span></p>
-                   <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="w-8 h-8 rounded-lg text-neutral-500 hover:text-white">
-                         <Share2 size={16} />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="w-8 h-8 rounded-lg text-neutral-500 hover:text-white">
-                         <MoreHorizontal size={16} />
-                      </Button>
-                   </div>
-                </div>
-             </div>
-          </Card>
+              )}
+              
+              {/* Overlays top */}
+              <div className="absolute top-3 left-3 right-3 flex justify-between items-start pointer-events-none">
+                 <Badge variant="neutral" className="bg-black/50 backdrop-blur-md text-white border-transparent shadow-sm">
+                   {clip.duration}
+                 </Badge>
+                 <ViralityScore score={clip.viralityScore} className="bg-black/50 backdrop-blur-md shadow-sm" showIcon />
+              </div>
+              
+              {/* Hover quick action overlay */}
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all duration-300">
+                <Button variant="primary" size="sm" className="gap-2 shadow-xl scale-95 group-hover:scale-100 transition-transform">
+                  <Upload className="w-4 h-4" /> Quick Publish
+                </Button>
+              </div>
+            </div>
+            
+            <div className="px-1">
+              <h3 className="text-base font-bold text-white mb-2 line-clamp-1 group-hover:text-brand-blue transition-colors px-0.5">
+                {clip.title}
+              </h3>
+              <div className="flex gap-2 flex-wrap">
+                {clip.platforms.map(p => (
+                  <PlatformBadge key={p} platform={p as Platform} />
+                ))}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,90 +1,88 @@
-import { CheckCircle2, Cloud, Clock, ExternalLink, Zap } from "lucide-react";
-import { Button } from "../ui/Button";
-import { cn } from "@/lib/utils";
+"use client";
 
-interface ActivitySidebarProps {
-  activities?: Array<{
-    id: string;
-    type: string;
-    description: string;
-    time: string;
-    status: string;
-  }>;
-  isLoading?: boolean;
+import * as React from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Scissors, Send, Monitor, Settings, Activity } from "lucide-react";
+import type { DashboardData } from "@/types/dashboard";
+
+interface Props {
+  activities?: DashboardData['activities'];
+  isLoading: boolean;
 }
 
-export function ActivitySidebar({ activities, isLoading }: ActivitySidebarProps) {
-  if (isLoading || !activities) {
+export function ActivitySidebar({ activities, isLoading }: Props) {
+  if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="h-6 w-32 bg-white/5 rounded animate-pulse" />
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-16 rounded-2xl bg-white/5 animate-pulse" />
-        ))}
+      <div className="w-full">
+        <Skeleton className="h-6 w-32 mb-8" />
+        <div className="space-y-6">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="flex gap-4 items-start">
+              <Skeleton className="w-10 h-10 rounded-full shrink-0" />
+              <div className="flex-1 pt-1">
+                <Skeleton className="h-4 w-full mb-2" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <h3 className="font-manrope font-bold text-lg text-white">Activity Feed</h3>
-      
-      <div className="space-y-4">
-        {activities.map((activity) => {
-          let Icon = Clock;
-          let color = "text-neutral-500";
-          
-          if (activity.type === "publish") { Icon = CheckCircle2; color = "text-success"; }
-          if (activity.type === "process") { Icon = Zap; color = "text-primary"; }
-          if (activity.type === "storage") { Icon = Cloud; color = "text-warning"; }
+  if (!activities) return null;
 
-          return (
-            <div key={activity.id} className="flex gap-4 p-4 rounded-2xl bg-[#0F121D] border border-white/5 hover:border-white/10 transition-all cursor-pointer group relative overflow-hidden">
-               <div className={cn("shrink-0 mt-1", color)}>
-                  <Icon size={18} />
-               </div>
-               <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-bold text-white leading-snug group-hover:text-primary transition-colors">{activity.description}</p>
-                  <p className="text-[10px] font-black text-neutral-600 mt-1 uppercase tracking-widest">{activity.time}</p>
-               </div>
-               <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ArrowUpRight size={14} className="text-neutral-700" />
-               </div>
-            </div>
-          );
-        })}
-      </div>
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'clip_created': return <Scissors className="w-4 h-4" />;
+      case 'published': return <Send className="w-4 h-4" />;
+      case 'system': return <Settings className="w-4 h-4" />;
+      default: return <Monitor className="w-4 h-4" />;
+    }
+  };
+
+  const getColor = (type: string) => {
+    switch (type) {
+      case 'clip_created': return "bg-brand-indigo/10 text-brand-indigo ring-brand-indigo/20";
+      case 'published': return "bg-success/10 text-success ring-success/20";
+      case 'system': return "bg-warning/10 text-warning ring-warning/20";
+      default: return "bg-neutral-800 text-neutral-400 ring-neutral-700/50";
+    }
+  };
+
+  return (
+    <div className="w-full">
+      <h2 className="text-xl font-bold font-manrope text-white mb-6 flex items-center gap-2">
+        <Activity className="w-5 h-5 text-brand-cyan" /> Activity Feed
+      </h2>
       
-      {/* Upgrade Promo */}
-      <div className="mt-10 p-6 rounded-[32px] bg-gradient-ai relative overflow-hidden group">
-         <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] group-hover:bg-black/40 transition-colors" />
-         <div className="relative z-10 text-center">
-            <h4 className="text-white font-manrope font-[900] text-lg mb-1 tracking-tight">Go Premium</h4>
-            <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mb-6">Unlock AI Features</p>
-            <Button variant="secondary" className="w-full bg-white text-primary hover:bg-neutral-100 font-extrabold h-11 rounded-2xl text-[10px] uppercase tracking-widest">
-               Upgrade Plan
-            </Button>
-         </div>
+      {/* Activity Timeline */}
+      <div className="relative space-y-6 before:absolute before:inset-0 before:ml-[1.15rem] before:-translate-x-px before:w-px before:bg-neutral-800 before:h-full before:bottom-0 block">
+        {activities.slice(0, 10).map((activity, idx) => (
+          <div key={activity.id} className="relative flex items-start gap-5 group">
+            {/* Icon */}
+            <div className={`relative z-10 w-9 h-9 rounded-full ring-4 ring-[#05070A] flex items-center justify-center shrink-0 ${getColor(activity.type)}`}>
+              {getIcon(activity.type)}
+            </div>
+            
+            {/* Content */}
+            <div className="flex-1 min-w-0 pt-1.5 bg-transparent p-0">
+              <p className="text-sm text-neutral-200 font-medium leading-snug">
+                {activity.description}
+              </p>
+              <p className="text-xs text-neutral-500 mt-1.5 font-medium">
+                {activity.timestamp}
+              </p>
+            </div>
+          </div>
+        ))}
+        
+        {activities.length === 0 && (
+          <div className="text-neutral-500 text-sm py-4 ml-6">
+            No recent activity.
+          </div>
+        )}
       </div>
     </div>
-  );
-}
-
-function ArrowUpRight({ className, size }: { className?: string, size?: number }) {
-  return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width={size || 24} 
-      height={size || 24} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
-    </svg>
   );
 }
